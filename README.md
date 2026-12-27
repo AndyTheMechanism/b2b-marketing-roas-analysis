@@ -169,7 +169,7 @@ and choose `dashboards/dark_theme.json`.
 | `generate_data.py` | invents the company and its advertising |
 | `data/` | two exports and the table of assumptions |
 | `check_model.py` | second calculation, compared with the report |
-| `dashboards/` | the report, its dark theme, the query `check.dax` with its saved result, and the same report as text in `source` |
+| `dashboards/` | the report, the same with Russian labels in `ROAS_ru.pbix`, the dark theme for both, the query `check.dax` with its saved result, and the English report as text in `source` |
 
 The first version of this project appeared in February 2026. In December I rebuilt it from
 scratch and committed it part by part.
