@@ -1,0 +1,5 @@
+segment,segment_order,monthly_fee_rub,sales_conversion
+micro,1,700,0.12
+small,2,3500,0.11
+medium,3,14000,0.09
+enterprise,4,110000,0.05
