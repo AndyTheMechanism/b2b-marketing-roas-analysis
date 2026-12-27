@@ -1,0 +1,232 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "Campaigns",
+          "nodeLineageTag": "d8280397-8965-5f95-81f9-5615e711df68",
+          "size": {
+            "height": 190,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 290,
+            "y": 0
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "8d5a66c4-16d3-5431-b48a-53852fa29b91",
+          "size": {
+            "height": 140,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 580,
+            "y": 0
+          },
+          "nodeIndex": "Segments",
+          "nodeLineageTag": "9b12c551-07be-57e3-9c20-e5e03d9e9b68",
+          "size": {
+            "height": 190,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 130,
+            "y": 290
+          },
+          "nodeIndex": "Spend",
+          "nodeLineageTag": "32101e73-3f49-534e-a8ba-e622751af0cb",
+          "size": {
+            "height": 220,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 450,
+            "y": 290
+          },
+          "nodeIndex": "Leads",
+          "nodeLineageTag": "005eb533-28ee-5234-a0f4-5f1cde5014a2",
+          "size": {
+            "height": 190,
+            "width": 220
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 1,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "Campaigns",
+          "nodeLineageTag": "d8280397-8965-5f95-81f9-5615e711df68",
+          "size": {
+            "height": 190,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 290,
+            "y": 0
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "8d5a66c4-16d3-5431-b48a-53852fa29b91",
+          "size": {
+            "height": 140,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 580,
+            "y": 0
+          },
+          "nodeIndex": "Segments",
+          "nodeLineageTag": "9b12c551-07be-57e3-9c20-e5e03d9e9b68",
+          "size": {
+            "height": 190,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 130,
+            "y": 290
+          },
+          "nodeIndex": "Spend",
+          "nodeLineageTag": "32101e73-3f49-534e-a8ba-e622751af0cb",
+          "size": {
+            "height": 220,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 450,
+            "y": 290
+          },
+          "nodeIndex": "Leads",
+          "nodeLineageTag": "005eb533-28ee-5234-a0f4-5f1cde5014a2",
+          "size": {
+            "height": 190,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 850,
+            "y": 105
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "795272a6-148a-562a-a632-fb78c0b4d6f0",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1134,
+            "y": 155
+          },
+          "nodeIndex": "Conversion Axis",
+          "nodeLineageTag": "b886f165-351c-533f-82f9-7b9c8419e3d3",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1418,
+            "y": 143
+          },
+          "nodeIndex": "Enterprise Conversion",
+          "nodeLineageTag": "a6bffaf7-8eca-53fb-b7bd-ebea6315b23d",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1702,
+            "y": 143
+          },
+          "nodeIndex": "Margin",
+          "nodeLineageTag": "1f000ff3-661a-542b-91c7-769944dc4a7f",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1986,
+            "y": 143
+          },
+          "nodeIndex": "Monthly Retention",
+          "nodeLineageTag": "b84ce182-63d3-5cc3-8bee-a2b26fa39bf4",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "ROAS",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "ROAS",
+  "defaultDiagram": "ROAS"
+}

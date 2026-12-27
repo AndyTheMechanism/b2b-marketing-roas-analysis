@@ -1,0 +1,58 @@
+/// Leads, one row per campaign, month and size of the client.
+table Leads
+	lineageTag: 005eb533-28ee-5234-a0f4-5f1cde5014a2
+
+	column month
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: fa3872af-4cb5-5eb6-a59d-23e6d36b53cf
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column campaign_name
+		dataType: string
+		isHidden
+		lineageTag: a3cf2e2a-9a6d-5d15-85ae-d391cb7c9092
+		summarizeBy: none
+		sourceColumn: campaign_name
+
+		annotation SummarizationSetBy = User
+
+	column segment
+		dataType: string
+		isHidden
+		lineageTag: 2fae3e11-fab8-5a7b-a636-249ff379642b
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = User
+
+	column leads
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		lineageTag: 34ecf9a3-9045-5d54-b5a6-4c6cf60124e7
+		summarizeBy: none
+		sourceColumn: leads
+
+		annotation SummarizationSetBy = User
+
+	partition Leads = m
+		mode: import
+		source =
+				let
+				    Source = Table.SelectColumns(_all_sources, {"month", "campaign_name"} & {"micro", "small", "medium", "enterprise"}),
+				    // Four columns with the size of the client in the name become two: the size and the number.
+				    #"Unpivoted Segments" = Table.Unpivot(Source, {"micro", "small", "medium", "enterprise"}, "segment", "leads"),
+				    #"Grouped Rows" = Table.Group(#"Unpivoted Segments", {"month", "campaign_name", "segment"}, {{"leads", each List.Sum([leads]), Int64.Type}}),
+				    #"Removed Zeros" = Table.SelectRows(#"Grouped Rows", each [leads] > 0)
+				in
+				    #"Removed Zeros"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ROAS"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a88cacaa-62ad-4276-8c14-aeb8f4aae455"
+  }
+}

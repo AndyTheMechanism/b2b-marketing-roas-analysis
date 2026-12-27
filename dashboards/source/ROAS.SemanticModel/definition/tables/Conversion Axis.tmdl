@@ -1,0 +1,23 @@
+/// The horizontal axis of the chart with the tipping point. It is not the table of the slider: the slider would
+/// filter its own axis down to one point.
+table 'Conversion Axis'
+	lineageTag: b886f165-351c-533f-82f9-7b9c8419e3d3
+
+	/// A possible share of enterprise leads that become clients.
+	column 'Share that buys'
+		formatString: 0.0%
+		lineageTag: d35ed525-ce64-552e-b46f-8f65a5c9dc1a
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Conversion Axis' = calculated
+		mode: import
+		source = GENERATESERIES ( CURRENCY ( 0 ), CURRENCY ( 0.1 ), CURRENCY ( 0.001 ) )
+

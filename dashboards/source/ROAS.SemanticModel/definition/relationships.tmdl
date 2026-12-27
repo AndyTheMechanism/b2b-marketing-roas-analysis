@@ -1,0 +1,20 @@
+relationship a297d382-baf1-581a-af8a-6363f9e648af
+	fromColumn: Spend.campaign_name
+	toColumn: Campaigns.Campaign
+
+relationship 29705a7e-89e3-50e7-9e04-3bfd08c71723
+	fromColumn: Leads.campaign_name
+	toColumn: Campaigns.Campaign
+
+relationship 7520f35c-1650-5e00-a9f9-babfce9a0e90
+	fromColumn: Leads.segment
+	toColumn: Segments.Segment
+
+relationship 00715201-c0fd-5cc1-bcb7-6ef62c636d36
+	fromColumn: Spend.month
+	toColumn: Calendar.'Month Start'
+
+relationship 4dd92b4b-f1e6-531d-b650-4d047e6068f8
+	fromColumn: Leads.month
+	toColumn: Calendar.'Month Start'
+

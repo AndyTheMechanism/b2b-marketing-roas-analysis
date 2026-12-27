@@ -1,0 +1,25 @@
+table 'Monthly Retention'
+	lineageTag: b84ce182-63d3-5cc3-8bee-a2b26fa39bf4
+
+	/// Share of clients that stay from one month to the next.
+	measure 'Monthly Retention Value' = SELECTEDVALUE ( 'Monthly Retention'[Monthly Retention], 0.95 )
+		formatString: 0%
+		lineageTag: 408ded8b-c47b-5c93-9877-ed93cb2c320e
+
+	column 'Monthly Retention'
+		formatString: 0%
+		lineageTag: 00d6685a-fd25-573c-81cf-bd3f9a8352cc
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Monthly Retention' = calculated
+		mode: import
+		source = GENERATESERIES ( CURRENCY ( 0.8 ), CURRENCY ( 1 ), CURRENCY ( 0.01 ) )
+

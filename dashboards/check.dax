@@ -1,0 +1,34 @@
+// The answers of the report for every audience and month, with the sliders in two positions: where the
+// report is saved (margin 60%, retention 95%, enterprise leads that buy 5%) and at 50%, 92% and 3%.
+//
+// Run it in the DAX query view of Power BI Desktop. The answer is saved beside this file as
+// report_answers.csv, and check_model.py compares it with its own numbers.
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    Margin[Margin],
+    'Monthly Retention'[Monthly Retention],
+    'Enterprise Conversion'[Enterprise Conversion],
+    Campaigns[Audience],
+    Calendar[Month Start],
+    TREATAS (
+        {
+            ( CURRENCY ( 0.6 ), CURRENCY ( 0.95 ), CURRENCY ( 0.05 ) ),
+            ( CURRENCY ( 0.5 ), CURRENCY ( 0.92 ), CURRENCY ( 0.03 ) )
+        },
+        Margin[Margin],
+        'Monthly Retention'[Monthly Retention],
+        'Enterprise Conversion'[Enterprise Conversion]
+    ),
+    "Cost", [Cost],
+    "Leads", [Lead Count],
+    "Cost per Lead", [Cost per Lead],
+    "Expected Sales", [Expected Sales],
+    "CAC", [CAC],
+    "LTV", [LTV],
+    "ROAS", [ROAS]
+)
+ORDER BY
+    Margin[Margin] DESC,
+    Campaigns[Audience],
+    Calendar[Month Start]

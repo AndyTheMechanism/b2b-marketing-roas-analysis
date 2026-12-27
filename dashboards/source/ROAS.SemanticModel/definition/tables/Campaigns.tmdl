@@ -1,0 +1,54 @@
+/// One row per campaign: where it runs and which size of client it is aimed at.
+table Campaigns
+	lineageTag: d8280397-8965-5f95-81f9-5615e711df68
+
+	column Campaign
+		dataType: string
+		isKey
+		lineageTag: b8f96f45-e962-5024-8fd0-c4191670bef4
+		summarizeBy: none
+		sourceColumn: campaign_name
+
+		annotation SummarizationSetBy = User
+
+	column Source
+		dataType: string
+		lineageTag: c3357fd4-a04c-564b-b6d3-ab91cbb52201
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	column Audience
+		dataType: string
+		lineageTag: 9f1f1456-ef60-580c-ae30-3236e1bdea59
+		summarizeBy: none
+		sourceColumn: audience
+		sortByColumn: audience_order
+
+		annotation SummarizationSetBy = User
+
+	column audience_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: caa0c8e8-3da2-53d8-881a-12393859fd2c
+		summarizeBy: none
+		sourceColumn: audience_order
+
+		annotation SummarizationSetBy = User
+
+	partition Campaigns = m
+		mode: import
+		source =
+				let
+				    Source = Table.Distinct(Table.SelectColumns(_all_sources, {"campaign_name", "source"})),
+				    // Search campaigns are aimed at one size of client and end with it. Network and display are not.
+				    #"Added Audience" = Table.AddColumn(Source, "audience", each if Text.Contains([campaign_name], "_search_") then Text.AfterDelimiter([campaign_name], "_search_") else if Text.Contains([campaign_name], "_network_") then "network" else "display", type text),
+				    Order = {"micro", "small", "medium", "enterprise", "network", "display"},
+				    #"Added Order" = Table.AddColumn(#"Added Audience", "audience_order", each List.PositionOf(Order, [audience]) + 1, Int64.Type)
+				in
+				    #"Added Order"
+
+	annotation PBI_ResultType = Table
+

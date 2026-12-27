@@ -1,0 +1,55 @@
+/// The assumptions: what a client of each size pays per month and how many leads of that size become clients.
+/// Edit segments.csv to change them. The share of enterprise leads that buy is the exception, it comes from its
+/// slider.
+table Segments
+	lineageTag: 9b12c551-07be-57e3-9c20-e5e03d9e9b68
+
+	column Segment
+		dataType: string
+		isKey
+		lineageTag: f3368ce3-4e6c-519c-9954-538ba265c49f
+		summarizeBy: none
+		sourceColumn: segment
+		sortByColumn: segment_order
+
+		annotation SummarizationSetBy = User
+
+	column segment_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 67efa631-b654-5e9d-aaf6-e90427b316f7
+		summarizeBy: none
+		sourceColumn: segment_order
+
+		annotation SummarizationSetBy = User
+
+	column 'Monthly Fee'
+		dataType: decimal
+		formatString: #,##0\ "₽"
+		lineageTag: d9c322a7-645d-5efc-bd3c-c1a96ca8b9e4
+		summarizeBy: none
+		sourceColumn: monthly_fee_rub
+
+		annotation SummarizationSetBy = User
+
+	column 'Sales Conversion'
+		dataType: double
+		formatString: 0%
+		lineageTag: 03fb344c-1dcb-5b97-b28e-57fc19216a33
+		summarizeBy: none
+		sourceColumn: sales_conversion
+
+		annotation SummarizationSetBy = User
+
+	partition Segments = m
+		mode: import
+		source =
+				let
+				    Source = ReadCsv("segments.csv"),
+				    #"Changed Type" = Table.TransformColumnTypes(Source, {{"segment", type text}, {"segment_order", Int64.Type}, {"monthly_fee_rub", Currency.Type}, {"sales_conversion", type number}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

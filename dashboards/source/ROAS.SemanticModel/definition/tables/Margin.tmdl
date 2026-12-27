@@ -1,0 +1,26 @@
+table Margin
+	lineageTag: 1f000ff3-661a-542b-91c7-769944dc4a7f
+
+	/// Share of the fee that is left after the cost of the service. CURRENCY keeps the steps of the slider exact, a
+	/// floating point 0.95 may not equal itself after fifteen additions.
+	measure 'Margin Value' = SELECTEDVALUE ( Margin[Margin], 0.6 )
+		formatString: 0%
+		lineageTag: 1f123807-abba-5968-8deb-63be7635b8d5
+
+	column Margin
+		formatString: 0%
+		lineageTag: 9702d7bb-bfdb-5ac7-801e-0dc353f7b73d
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition Margin = calculated
+		mode: import
+		source = GENERATESERIES ( CURRENCY ( 0.3 ), CURRENCY ( 0.9 ), CURRENCY ( 0.05 ) )
+

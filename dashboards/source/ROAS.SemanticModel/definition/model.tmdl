@@ -1,0 +1,28 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder", "_files", "ReadCsv", "Spend", "Leads", "Segments", "Campaigns", "_yandex_direct", "_display_media", "_all_sources", "_Measures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Spend
+ref table Leads
+ref table Segments
+ref table Campaigns
+ref table Calendar
+ref table Margin
+ref table 'Monthly Retention'
+ref table 'Enterprise Conversion'
+ref table 'Conversion Axis'
+ref table _Measures
+
+ref cultureInfo en-US
+

@@ -1,0 +1,75 @@
+/// Folder with the three CSV files, without a slash at the end. The only thing to change after cloning the
+/// repository.
+expression DataFolder = "C:\b2b-marketing-roas-analysis\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 356b06c8-6d85-5406-8dcd-b96cae4926bc
+
+	annotation PBI_ResultType = Text
+
+/// All files of the folder as one data source. Reading every file by its own path would make Power BI ask about
+/// privacy levels. Not loaded.
+expression _files =
+		let
+		    Source = Folder.Contents(DataFolder)
+		in
+		    Source
+	lineageTag: af7a1446-9a51-5303-8b66-32bce95b0c59
+
+	annotation PBI_ResultType = Table
+
+/// Reads one file of the folder as a table with headers. Every value stays text until its query gives it a type.
+expression ReadCsv =
+		(name as text) as table =>
+		    let
+		        Source = Csv.Document(_files{[Name = name]}[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		        #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
+		    in
+		        #"Promoted Headers"
+	lineageTag: fb75d59c-17cf-5f47-8b3b-3b8a110d6aff
+
+	annotation PBI_ResultType = Function
+
+/// The report wizard export brought to the common shape. Not loaded.
+expression _yandex_direct =
+		let
+		    // The title above the table has one column, the table has twelve. Without Columns the title would decide.
+		    Source = Csv.Document(_files{[Name = "yandex_direct_2025.csv"]}[Content], [Delimiter = ",", Columns = 12, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    // Skip the title, the period and the empty line.
+		    #"Removed Title" = Table.Skip(Source, each [Column1] <> "Month"),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Title", [PromoteAllScalars = true]),
+		    // A dash means that nothing was counted.
+		    Numbers = {"Impressions", "Clicks", "Cost (RUB)", "Leads micro", "Leads small", "Leads medium", "Leads enterprise"},
+		    #"Replaced Dashes" = Table.ReplaceValue(#"Promoted Headers", "-", "0", Replacer.ReplaceValue, Numbers),
+		    // "Jan 2025" becomes 1 January 2025.
+		    #"Parsed Month" = Table.TransformColumns(#"Replaced Dashes", {{"Month", each Date.FromText("1 " & _, [Format = "d MMM yyyy", Culture = "en-US"]), type date}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Parsed Month", {{"Month", "month"}, {"Campaign", "campaign_name"}, {"Impressions", "impressions"}, {"Clicks", "clicks"}, {"Cost (RUB)", "cost_rub"}, {"Leads micro", "micro"}, {"Leads small", "small"}, {"Leads medium", "medium"}, {"Leads enterprise", "enterprise"}}),
+		    #"Removed Details" = Table.RemoveColumns(#"Renamed Columns", {"Campaign ID", "Ad group", "Device"}),
+		    #"Added Source" = Table.AddColumn(#"Removed Details", "source", each "Yandex Direct", type text)
+		in
+		    #"Added Source"
+	lineageTag: dc325e19-3763-5d15-b0cc-38ad62bc9593
+
+	annotation PBI_ResultType = Table
+
+/// Display campaigns, already tidy. Not loaded.
+expression _display_media =
+		let
+		    Source = ReadCsv("display_media_2025.csv"),
+		    #"Renamed Columns" = Table.RenameColumns(Source, {{"leads_micro", "micro"}, {"leads_small", "small"}, {"leads_medium", "medium"}, {"leads_enterprise", "enterprise"}}),
+		    #"Added Source" = Table.AddColumn(#"Renamed Columns", "source", each "Display media", type text)
+		in
+		    #"Added Source"
+	lineageTag: 921aca91-c923-51e8-9c46-29562862ed9e
+
+	annotation PBI_ResultType = Table
+
+/// Both sources one under the other. Not loaded.
+expression _all_sources =
+		let
+		    #"Appended Sources" = Table.Combine({_yandex_direct, _display_media}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Appended Sources", {{"month", type date}, {"campaign_name", type text}, {"impressions", Int64.Type}, {"clicks", Int64.Type}, {"cost_rub", Currency.Type}, {"micro", Int64.Type}, {"small", Int64.Type}, {"medium", Int64.Type}, {"enterprise", Int64.Type}}, "en-US")
+		in
+		    #"Changed Type"
+	lineageTag: e790ad85-cc79-55fb-8b7a-c20ad796024f
+
+	annotation PBI_ResultType = Table
+

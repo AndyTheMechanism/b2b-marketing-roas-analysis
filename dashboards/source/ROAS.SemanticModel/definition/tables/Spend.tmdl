@@ -1,0 +1,66 @@
+/// Impressions, clicks and money, one row per campaign and month.
+table Spend
+	lineageTag: 32101e73-3f49-534e-a8ba-e622751af0cb
+
+	column month
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 3f23a9c7-61e2-553b-a4f8-25d4322b1cc7
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column campaign_name
+		dataType: string
+		isHidden
+		lineageTag: 8199c8b6-e325-5c09-95cb-9a9a931cd9b2
+		summarizeBy: none
+		sourceColumn: campaign_name
+
+		annotation SummarizationSetBy = User
+
+	column impressions
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		lineageTag: 111945bc-9c77-5421-9b71-9a72b969ab6b
+		summarizeBy: none
+		sourceColumn: impressions
+
+		annotation SummarizationSetBy = User
+
+	column clicks
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		lineageTag: 5730edcf-2af9-51ac-a9b5-0fea85b0dc20
+		summarizeBy: none
+		sourceColumn: clicks
+
+		annotation SummarizationSetBy = User
+
+	column cost_rub
+		dataType: decimal
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 660cfe7b-7fe7-5fee-b7cd-74fc5239cf58
+		summarizeBy: none
+		sourceColumn: cost_rub
+
+		annotation SummarizationSetBy = User
+
+	partition Spend = m
+		mode: import
+		source =
+				let
+				    Source = Table.SelectColumns(_all_sources, {"month", "campaign_name", "impressions", "clicks", "cost_rub"}),
+				    #"Grouped Rows" = Table.Group(Source, {"month", "campaign_name"}, {{"impressions", each List.Sum([impressions]), Int64.Type}, {"clicks", each List.Sum([clicks]), Int64.Type}, {"cost_rub", each List.Sum([cost_rub]), Currency.Type}})
+				in
+				    #"Grouped Rows"
+
+	annotation PBI_ResultType = Table
+

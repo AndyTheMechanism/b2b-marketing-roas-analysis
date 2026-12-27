@@ -1,0 +1,172 @@
+table _Measures
+	lineageTag: 795272a6-148a-562a-a632-fb78c0b4d6f0
+
+	measure Cost = SUM ( Spend[cost_rub] )
+		formatString: #,##0\ "₽"
+		displayFolder: Totals
+		lineageTag: 15c3e228-7208-5d9d-af85-c0489c7896aa
+
+	measure Clicks = SUM ( Spend[clicks] )
+		formatString: #,##0
+		displayFolder: Totals
+		lineageTag: 1fdd23e2-61eb-5b4c-a897-59a9e6b66f7e
+
+	measure 'Lead Count' = SUM ( Leads[leads] )
+		formatString: #,##0
+		displayFolder: Totals
+		lineageTag: b85a968a-efc2-5985-ac7a-43bb8914fcc2
+
+	/// Plus zero, so that a campaign without enterprise leads shows 0% and not an empty cell. Without any leads it
+	/// stays empty.
+	measure 'Enterprise Share' = DIVIDE ( CALCULATE ( [Lead Count], Segments[Segment] = "enterprise" ) + 0, [Lead Count] )
+		formatString: 0.0%
+		displayFolder: Totals
+		lineageTag: 7f6f7780-1ad6-5a5e-b806-52f9a8e67f3e
+
+	measure 'Cost per Lead' = DIVIDE ( [Cost], [Lead Count] )
+		formatString: #,##0\ "₽"
+		displayFolder: Totals
+		lineageTag: 09e7eb45-f944-58dd-a9a9-818be890236c
+
+	/// Share of leads that become clients, for one size of client. Enterprise takes it from the slider, the rest from
+	/// the table.
+	measure 'Segment Conversion' =
+			IF (
+			    SELECTEDVALUE ( Segments[Segment] ) = "enterprise",
+			    [Enterprise Conversion Value],
+			    SELECTEDVALUE ( Segments[Sales Conversion] )
+			)
+		formatString: 0%
+		displayFolder: Lifetime value
+		lineageTag: 20a7cd1b-4c43-5b1b-844f-82cfc32c3699
+
+	/// How many of the first twelve months an average client pays for: 1 + r + r^2 + ... + r^11. At 95% it is 9.2
+	/// months, not 12.
+	measure 'Paid Months' =
+			VAR Stay = [Monthly Retention Value]
+			RETURN
+			    IF ( Stay = 1, 12, DIVIDE ( 1 - Stay ^ 12, 1 - Stay ) )
+		formatString: 0.0
+		displayFolder: Lifetime value
+		lineageTag: 4e4766bd-bce3-503f-97f2-6858cd0fe76f
+
+	/// Counted size by size, because a small company and a large one do not buy equally often.
+	measure 'Expected Sales' = SUMX ( Segments, [Lead Count] * [Segment Conversion] )
+		formatString: #,##0.0
+		displayFolder: Lifetime value
+		lineageTag: f0d20751-855d-5078-9ac8-1039e65a9567
+
+	/// Cost of winning one client. Advertising only, the salaries of the people who sell are not in the data.
+	measure CAC = DIVIDE ( [Cost], [Expected Sales] )
+		formatString: #,##0\ "₽"
+		displayFolder: Lifetime value
+		lineageTag: 863d2634-d2bd-559e-90d5-03a876dd4ff2
+
+	/// Gross margin that all expected clients together bring in their first twelve months.
+	measure 'First-Year Margin' =
+			SUMX (
+			    Segments,
+			    [Lead Count] * [Segment Conversion] * Segments[Monthly Fee] * [Margin Value] * [Paid Months]
+			)
+		formatString: #,##0\ "₽"
+		displayFolder: Lifetime value
+		lineageTag: fa9d1c50-892c-586c-b171-c56e2d8fcca0
+
+	/// Margin that one client brings in the first twelve months. Divided by CAC it gives ROAS.
+	measure LTV = DIVIDE ( [First-Year Margin], [Expected Sales] )
+		formatString: #,##0\ "₽"
+		displayFolder: Lifetime value
+		lineageTag: 1b979ca1-1ce5-5ca9-a623-74d6af1149c0
+
+	/// Margin of the first year per rouble of advertising, in other words LTV / CAC. Counted on margin and not on
+	/// revenue. Below 1 the money does not come back within a year.
+	measure ROAS = DIVIDE ( [First-Year Margin], [Cost] )
+		formatString: 0.00
+		displayFolder: Lifetime value
+		lineageTag: e585a680-b408-523d-82e3-2538de102dd5
+
+	/// ROAS for every share of enterprise leads that buy, not only for the one on the slider.
+	measure 'ROAS on the Axis' =
+			VAR ShareThatBuys = MAX ( 'Conversion Axis'[Share that buys] )
+			RETURN
+			    DIVIDE (
+			        SUMX (
+			            Segments,
+			            [Lead Count]
+			                * IF ( Segments[Segment] = "enterprise", ShareThatBuys, Segments[Sales Conversion] )
+			                * Segments[Monthly Fee]
+			        ) * [Margin Value] * [Paid Months],
+			        [Cost]
+			    )
+		formatString: 0.00
+		displayFolder: Tipping point
+		lineageTag: 8dba9cf7-d299-5f1c-b097-9b5f7b035de7
+
+	/// The smallest share at which no other audience returns more than enterprise, to a tenth of a percent. Margin
+	/// and retention do not move it, they change all audiences by the same factor.
+	measure 'Tipping Point' =
+			MINX (
+			    FILTER (
+			        'Conversion Axis',
+			        VAR Enterprise = CALCULATE ( [ROAS on the Axis], Campaigns[Audience] = "enterprise" )
+			        VAR BestOfTheRest = MAXX ( FILTER ( ALL ( Campaigns[Audience] ), Campaigns[Audience] <> "enterprise" ), [ROAS on the Axis] )
+			        RETURN
+			            Enterprise >= BestOfTheRest
+			    ),
+			    'Conversion Axis'[Share that buys]
+			)
+		formatString: 0.0%
+		displayFolder: Tipping point
+		lineageTag: 8818f360-f1f8-573c-9cc7-8a3608c226c6
+
+	/// Title of the chart with the tipping point.
+	measure 'Tipping Point Headline' =
+			VAR FirstWin = [Tipping Point]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( CALCULATE ( [Cost], Campaigns[Audience] = "enterprise" ) ), "No enterprise campaigns in this selection",
+			        ISBLANK ( FirstWin ), "Enterprise is not the best even at 10%",
+			        FirstWin = 0, "Enterprise is the best at any share",
+			        "Enterprise is the best only from " & FORMAT ( FirstWin, "0.0%", "en-US" ) & " up"
+			    )
+		displayFolder: Headlines
+		lineageTag: cc9402c4-5a3d-5dbd-a57f-1904d7602af1
+
+	/// Title of a chart. It is calculated, so the sliders and filters cannot turn it into a lie.
+	measure 'Cost per Lead Headline' =
+			VAR Worst = TOPN ( 1, VALUES ( Campaigns[Audience] ), [Cost per Lead] )
+			RETURN
+			    "The most expensive lead: " & MAXX ( Worst, Campaigns[Audience] ) & ", "
+			        & FORMAT ( MAXX ( Worst, [Cost per Lead] ), "#,##0", "en-US" ) & " ₽"
+		displayFolder: Headlines
+		lineageTag: 2adf0599-6976-54b4-bbee-d1496c7601e1
+
+	/// Title of a chart, calculated for the same reason.
+	measure 'ROAS Headline' =
+			VAR Best = TOPN ( 1, VALUES ( Campaigns[Audience] ), [ROAS] )
+			RETURN
+			    "The best return: " & MAXX ( Best, Campaigns[Audience] ) & ", "
+			        & FORMAT ( MAXX ( Best, [ROAS] ), "0.00", "en-US" )
+		displayFolder: Headlines
+		lineageTag: e7d1d1b0-80a1-50e7-bfd5-26de784d680d
+
+	column Measures
+		dataType: string
+		isHidden
+		lineageTag: a21efe55-2993-5d19-aaf9-9cfab0aff7ff
+		summarizeBy: none
+		sourceColumn: Measures
+
+		annotation SummarizationSetBy = User
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Measures = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,26 @@
+table 'Enterprise Conversion'
+	lineageTag: a6bffaf7-8eca-53fb-b7bd-ebea6315b23d
+
+	/// Share of enterprise leads that become clients. The least certain assumption of the model, so it has a slider
+	/// of its own.
+	measure 'Enterprise Conversion Value' = SELECTEDVALUE ( 'Enterprise Conversion'[Enterprise Conversion], 0.05 )
+		formatString: 0%
+		lineageTag: e2246274-9cad-56ff-913d-25cb1bc436c0
+
+	column 'Enterprise Conversion'
+		formatString: 0%
+		lineageTag: bd910fd4-357f-538a-b406-db7b30aaa831
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Enterprise Conversion' = calculated
+		mode: import
+		source = GENERATESERIES ( CURRENCY ( 0.01 ), CURRENCY ( 0.1 ), CURRENCY ( 0.01 ) )
+

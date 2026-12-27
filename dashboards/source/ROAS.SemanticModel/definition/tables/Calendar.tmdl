@@ -1,0 +1,36 @@
+/// One row per month, the shortest period that both sources know.
+table Calendar
+	lineageTag: 8d5a66c4-16d3-5431-b48a-53852fa29b91
+	dataCategory: Time
+
+	column 'Month Start'
+		dataType: dateTime
+		isHidden
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: d740cb53-2cdd-5bee-ab54-652b6ac073e0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Start]
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		dataType: string
+		lineageTag: 3d28ec86-a9ec-55f0-8ec9-3816248ef465
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month Start'
+
+		annotation SummarizationSetBy = User
+
+	partition Calendar = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS (
+				    FILTER ( CALENDAR ( MIN ( Spend[month] ), MAX ( Spend[month] ) ), DAY ( [Date] ) = 1 ),
+				    "Month Start", [Date],
+				    "Month", FORMAT ( [Date], "MMM", "en-US" )
+				)
+
